@@ -1,0 +1,76 @@
+name: "Brute Force with Lateral Movement"
+description: "SSH brute force followed by successful login and internal lateral movement"
+mitre_techniques:
+  - T1110.001
+  - T1021.004
+steps:
+  - delay: 0
+    event:
+      source_type: auth
+      event_type: login_failure
+      source_ip: "203.0.113.50"
+      username: root
+      hostname: web-01
+      auth_method: ssh_password
+      success: false
+      message: "Failed password for root from 203.0.113.50 port 51201 ssh2"
+  - delay: 0.5
+    event:
+      source_type: auth
+      event_type: login_failure
+      source_ip: "203.0.113.50"
+      username: ubuntu
+      hostname: web-01
+      auth_method: ssh_password
+      success: false
+      message: "Failed password for invalid user ubuntu from 203.0.113.50 port 51202 ssh2"
+  - delay: 0.5
+    event:
+      source_type: auth
+      event_type: login_failure
+      source_ip: "203.0.113.50"
+      username: deploy
+      hostname: web-01
+      auth_method: ssh_password
+      success: false
+      message: "Failed password for invalid user deploy from 203.0.113.50 port 51203 ssh2"
+  - delay: 0.5
+    event:
+      source_type: auth
+      event_type: login_failure
+      source_ip: "203.0.113.50"
+      username: postgres
+      hostname: web-01
+      auth_method: ssh_password
+      success: false
+      message: "Failed password for invalid user postgres from 203.0.113.50 port 51204 ssh2"
+  - delay: 0.5
+    event:
+      source_type: auth
+      event_type: login_failure
+      source_ip: "203.0.113.50"
+      username: admin
+      hostname: web-01
+      auth_method: ssh_password
+      success: false
+      message: "Failed password for admin from 203.0.113.50 port 51205 ssh2"
+  - delay: 2
+    event:
+      source_type: auth
+      event_type: login_success
+      source_ip: "203.0.113.50"
+      username: admin
+      hostname: web-01
+      auth_method: ssh_password
+      success: true
+      message: "Accepted password for admin from 203.0.113.50 port 51206 ssh2"
+  - delay: 5
+    event:
+      source_type: auth
+      event_type: login_success
+      source_ip: "10.0.1.10"
+      username: admin
+      hostname: db-01
+      auth_method: ssh_key
+      success: true
+      message: "Accepted publickey for admin from 10.0.1.10 port 44812 ssh2"
