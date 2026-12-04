@@ -9,8 +9,7 @@ redis_client: Redis | None = None
 limiter = Limiter(key_func=get_remote_address)
 
 
-def init_extensions(app: Flask) -> None:
-    """Bind MongoEngine and Redis connections to the Flask app instance."""
+def init_extensions(app: Flask) -> None: 
     db.init_app(app)
 
     global redis_client
@@ -20,13 +19,11 @@ def init_extensions(app: Flask) -> None:
     )
 
 
-def init_rate_limiter(app: Flask) -> None:
-    """Initialize Flask-Limiter using the Redis backend configured in app.config."""
+def init_rate_limiter(app: Flask) -> None: 
     limiter.init_app(app)
 
 
-def get_redis() -> Redis:
-    """Safe accessor to ensure Redis is initialized before use."""
+def get_redis() -> Redis: 
     if redis_client is None:
         raise RuntimeError("Redis client has not been initialized. Call init_extensions() first.")
     return redis_client

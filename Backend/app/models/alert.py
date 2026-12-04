@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from app.extensions import db
+from Backend.app.extensions import db
 
 
 class Alert(db.Document):
@@ -20,8 +20,7 @@ class Alert(db.Document):
     source_ip = db.StringField()
     username = db.StringField()
     hostname = db.StringField()
-
-    # IDs of the LogEvent documents that triggered this alert
+ 
     matched_event_ids = db.ListField(db.StringField(), default=list)
     created_at = db.DateTimeField(default=lambda: datetime.now(timezone.utc))
 

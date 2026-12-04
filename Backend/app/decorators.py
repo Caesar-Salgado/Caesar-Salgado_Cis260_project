@@ -4,8 +4,7 @@ from flask import jsonify, request
 from pydantic import BaseModel, ValidationError
 
 
-def S(body: Type[BaseModel]):
-    """Validate incoming JSON request body against a Pydantic schema."""
+def S(body: Type[BaseModel]): 
     def decorator(fn: Callable) -> Callable:
         @wraps(fn)
         def wrapper(*args, **kwargs):
@@ -24,8 +23,7 @@ def S(body: Type[BaseModel]):
     return decorator
 
 
-def R(status_code: int = 200):
-    """Serialize controller dictionary output into a Flask JSON response."""
+def R(status_code: int = 200): 
     def decorator(fn: Callable) -> Callable:
         @wraps(fn)
         def wrapper(*args, **kwargs):

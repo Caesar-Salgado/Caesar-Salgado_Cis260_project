@@ -1,7 +1,7 @@
-from app.core.auth import create_access_token, verify_password_timing_safe
-from app.core.exceptions import AuthenticationError
-from app.models.user import User, serialize_user
-from app.schemas.auth_schemas import LoginSchema
+from Backend.app.core.auth import create_access_token, verify_password_timing_safe
+from Backend.app.core.exceptions import AuthenticationError
+from Backend.app.models.user import User, serialize_user
+from Backend.app.schemas.auth_schemas import LoginSchema
 
 
 def login(body: LoginSchema) -> dict:

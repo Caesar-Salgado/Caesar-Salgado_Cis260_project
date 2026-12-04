@@ -1,12 +1,13 @@
 from pathlib import Path
 import yaml
 from app.core.exceptions import AppValidationError, NotFoundError
+from app.core.errors import NotFoundError, ValidationError
+
 
 PLAYBOOK_DIR = Path(__file__).parent / "playbooks"
 
 
-def load_playbook(name: str) -> dict:
-    """Safely load and validate a YAML scenario playbook by name."""
+def load_playbook(name: str) -> dict: 
     target = (PLAYBOOK_DIR / f"{name}.yml").resolve()
     if target.parent != PLAYBOOK_DIR.resolve() or not target.exists():
         raise NotFoundError(f"Playbook '{name}' not found")
@@ -20,8 +21,7 @@ def load_playbook(name: str) -> dict:
     return playbook
 
 
-def list_playbooks() -> list[dict]:
-    """Return metadata for all available YAML playbooks."""
+def list_playbooks() -> list[dict]: 
     if not PLAYBOOK_DIR.exists():
         return []
 

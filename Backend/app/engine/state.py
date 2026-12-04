@@ -2,9 +2,7 @@ import time
 from collections import defaultdict
 
 
-class CorrelationState:
-    """In-memory sliding window and cooldown tracker for the correlation engine."""
-
+class CorrelationState: 
     def __init__(self, default_cooldown: int = 300):
         self.default_cooldown = default_cooldown
         # (rule_id, group_key) -> list[(timestamp, event_id)]
@@ -18,10 +16,7 @@ class CorrelationState:
 
     def _prune(self, items: list[tuple], window_seconds: int) -> list[tuple]:
         cutoff = time.time() - window_seconds
-        return [item for item in items if item[0] >= cutoff]
-
-    # --- Threshold Helpers ---
-
+        return [item for item in items if item[0] >= cutoff] 
     def add_event(self, rule_id: str, group_key: str, data: dict, window_seconds: int) -> None:
         key = (str(rule_id), group_key)
         event_id = str(data.get("id") or data.get("event_id") or "")
@@ -32,10 +27,7 @@ class CorrelationState:
         return len(self._events[(str(rule_id), group_key)])
 
     def get_event_ids(self, rule_id: str, group_key: str) -> list[str]:
-        return [eid for _, eid in self._events[(str(rule_id), group_key)] if eid]
-
-    # --- Sequence Helpers ---
-
+        return [eid for _, eid in self._events[(str(rule_id), group_key)] if eid] 
     def add_sequence_event(
         self,
         rule_id: str,
@@ -49,8 +41,7 @@ class CorrelationState:
         self._sequences[key] = self._prune(self._sequences[key], window_seconds)
         self._sequences[key].append((time.time(), step_index, event_id))
 
-    def sequence_complete(self, rule_id: str, group_key: str, steps: list[dict]) -> bool:
-        """Verify that every step in `steps` occurred in chronological order with required counts."""
+    def sequence_complete(self, rule_id: str, group_key: str, steps: list[dict]) -> bool: 
         if not steps:
             return False
 
@@ -70,10 +61,7 @@ class CorrelationState:
         return False
 
     def get_sequence_event_ids(self, rule_id: str, group_key: str) -> list[str]:
-        return [eid for _, _, eid in self._sequences[(str(rule_id), group_key)] if eid]
-
-    # --- Aggregation Helpers (Distinct Values in Window) ---
-
+        return [eid for _, _, eid in self._sequences[(str(rule_id), group_key)] if eid]  
     def add_aggregation_event(
         self,
         rule_id: str,

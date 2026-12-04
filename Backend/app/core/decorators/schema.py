@@ -2,7 +2,7 @@ from functools import wraps
 from flask import request
 from pydantic import BaseModel, ValidationError
 
-from app.core.exceptions import AppValidationError
+from Backend.app.core.exceptions import AppValidationError
 
 
 def S(

@@ -4,7 +4,6 @@ MEDIUM_KEYWORDS = ("failed_login", "auth_failure", "blocked", "denied", "anomaly
 
 
 def classify_severity(raw: dict) -> str:
-    """Assign a baseline severity tier based on event_type, action, and message content."""
     event_type = str(raw.get("event_type", "")).lower()
     message = str(raw.get("message", "")).lower()
     action = str(raw.get("action", "")).lower()

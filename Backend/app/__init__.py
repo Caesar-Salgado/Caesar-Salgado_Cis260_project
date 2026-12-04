@@ -2,16 +2,31 @@ import logging
 from flask import Flask, jsonify
 from redis.exceptions import ResponseError
 
-from app.config import get_settings
-from app.extensions import get_redis, init_extensions, init_rate_limiter
+from Backend.app.config import get_settings
+from Backend.app.extensions import get_redis, init_extensions, init_rate_limiter
 
 logger = logging.getLogger(__name__)
 
+def register_blueprints(app: Flask) -> None:
+    """Register modular API route blueprints."""
+    from Backend.app.routes.alert_routes import bp as alert_bp
+    from Backend.app.routes.auth_routes import bp as auth_bp
+    from Backend.app.routes.dashboard_routes import bp as dashboard_bp
+    from Backend.app.routes.log_routes import bp as log_bp
+    from Backend.app.routes.rule_routes import bp as rule_bp
+    from Backend.app.routes.scenario_routes import bp as scenario_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(log_bp)
+    app.register_blueprint(alert_bp)
+    app.register_blueprint(rule_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(scenario_bp)
 
 def register_error_handlers(app: Flask) -> None:
     """Register global JSON error handlers before blueprints load."""
     from werkzeug.exceptions import HTTPException
-    from app.core.errors import AppError
+    from Backend.app.core.errors import AppError
 
     @app.errorhandler(AppError)
     def handle_app_error(error: AppError):
@@ -61,9 +76,9 @@ def register_error_handlers(app: Flask) -> None:
 
 
 def register_blueprints(app: Flask) -> None:
-    from app.routes.auth_routes import bp as auth_bp
-    from app.routes.log_routes import bp as log_bp
-    from app.routes.scenario_routes import bp as scenario_bp
+    from Backend.app.routes.auth_routes import bp as auth_bp
+    from Backend.app.routes.log_routes import bp as log_bp
+    from Backend.app.routes.scenario_routes import bp as scenario_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(log_bp)
@@ -72,13 +87,11 @@ def register_blueprints(app: Flask) -> None:
 
 
 def ensure_consumer_group(app: Flask) -> None:
-    """Create the Redis Stream and consumer group if they do not already exist."""
     r = get_redis()
     stream_key = app.config["STREAM_KEY"]
     group_name = app.config["CONSUMER_GROUP"]
 
     try:
-        # mkstream=True creates the stream key automatically if missing
         r.xgroup_create(name=stream_key, groupname=group_name, id="0", mkstream=True)
         logger.info("Created Redis consumer group '%s' on stream '%s'", group_name, stream_key)
     except ResponseError as exc:
@@ -90,9 +103,8 @@ def ensure_consumer_group(app: Flask) -> None:
 
 
 def cleanup_orphaned_runs() -> None:
-    """Mark any scenario runs left in 'running' or 'pending' state after a crash as 'failed'."""
     from datetime import datetime, timezone
-    from app.models.scenario_run import ScenarioRun
+    from Backend.app.models.scenario_run import ScenarioRun
 
     orphaned = ScenarioRun.objects(status__in=["pending", "running"])
     count = orphaned.update(
@@ -111,7 +123,7 @@ def start_correlation_engine(app: Flask) -> None:
         logger.info("Skipping correlation engine startup in TESTING mode")
         return
 
-    from app.engine.correlation import CorrelationEngine
+    from Backend.app.engine.correlation import CorrelationEngine
 
     engine = CorrelationEngine(app)
     engine.start()
@@ -120,30 +132,14 @@ def start_correlation_engine(app: Flask) -> None:
 
 
 def create_app() -> Flask:
-    """Application factory that bootstraps the SIEM backend in strict dependency order."""
     app = Flask(__name__)
     config = get_settings()
     app.config.from_mapping(config.flask_config())
-
-    # 1. Extensions first (database + cache connections)
     init_extensions(app)
-
-    # 2. Error handlers before anything that might raise
     register_error_handlers(app)
-
-    # 3. Rate limiter needs app context
     init_rate_limiter(app)
-
-    # 4. Blueprints register routes
     register_blueprints(app)
-
-    # 5. Streaming infrastructure
-    ensure_consumer_group(app)
-
-    # 6. Clean up orphaned scenario runs from previous crashes
-    cleanup_orphaned_runs()
-
-    # 7. Start correlation engine last (needs everything else ready)
+    ensure_consumer_group(app) 
+    cleanup_orphaned_runs() 
     start_correlation_engine(app)
-
     return app

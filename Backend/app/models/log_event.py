@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from app.extensions import db
+from Backend.app.extensions import db
 
 
 class LogEvent(db.Document):
@@ -18,9 +18,7 @@ class LogEvent(db.Document):
     source_type = db.StringField(required=True)
     event_type = db.StringField(required=True)
     severity = db.StringField(required=True, default="low")
-    timestamp = db.DateTimeField(required=True, default=lambda: datetime.now(timezone.utc))
-
-    # Indexed top-level fields for fast dashboard filtering
+    timestamp = db.DateTimeField(required=True, default=lambda: datetime.now(timezone.utc)) 
     source_ip = db.StringField()
     source_port = db.IntField()
     dest_ip = db.StringField()
@@ -29,14 +27,11 @@ class LogEvent(db.Document):
     username = db.StringField()
     hostname = db.StringField()
     message = db.StringField()
-
-    # Dual storage: original payload + normalized schema
     raw = db.DictField(default=dict)
     normalized = db.DictField(default=dict)
 
 
-def serialize_document(doc: LogEvent) -> dict:
-    """Convert a MongoEngine LogEvent document into a JSON-serializable dictionary."""
+def serialize_document(doc: LogEvent) -> dict: 
     return {
         "id": str(doc.id),
         "source_type": doc.source_type,

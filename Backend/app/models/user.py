@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from app.extensions import db
+from Backend.app.extensions import db
 
 ADMIN = "admin"
 ANALYST = "analyst"

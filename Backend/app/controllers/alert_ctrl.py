@@ -1,7 +1,6 @@
-# app/controllers/alert_ctrl.py
 from pydantic import BaseModel, Field
-from app.core.exceptions import NotFoundError
-from app.models.alert import Alert, serialize_alert
+from Backend.app.core.exceptions import NotFoundError
+from Backend.app.models.alert import Alert, serialize_alert
 
 
 class AlertQuerySchema(BaseModel):

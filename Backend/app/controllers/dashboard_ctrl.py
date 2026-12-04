@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
-from app.core.exceptions import AppValidationError
-from app.models.alert import Alert
-from app.models.log_event import LogEvent, serialize_document
+from Backend.app.core.exceptions import AppValidationError
+from Backend.app.models.alert import Alert
+from Backend.app.models.log_event import LogEvent, serialize_document
 
 VALID_PIVOT_FIELDS = {
     "source_ip",

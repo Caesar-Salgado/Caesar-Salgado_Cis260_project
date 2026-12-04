@@ -1,7 +1,8 @@
 from flask import Blueprint
 from pydantic import BaseModel, Field
-from app.controllers import dashboard_ctrl
-from app.core.decorators import R, S, endpoint
+from Backend.app.core.decorators import R, S
+from Backend.app.controllers import dashboard_ctrl
+from app.core.decorators import endpoint
 
 bp = Blueprint("dashboard", __name__, url_prefix="/api/dashboard")
 

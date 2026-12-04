@@ -1,11 +1,20 @@
 from flask import Blueprint, Response, request
-from app.controllers import log_ctrl
-from app.core.decorators import R, S, endpoint
-from app.core.streaming import sse_log_stream
-from app.schemas.log_schemas import LogIngestSchema
+from Backend.app.controllers import log_ctrl
+from Backend.app.core.decorators import R, S
+from app.core.decorators import endpoint
+from Backend.app.core.streaming import sse_log_stream
+from Backend.app.schemas.log_schemas import LogIngestSchema
+from Backend.app.controllers.log_ctrl import LogSearchQuery
+from app.core.decorators import endpoint
 
 bp = Blueprint("logs", __name__, url_prefix="/api/logs")
 
+@bp.get("")
+@endpoint()
+@S(query=LogSearchQuery)
+@R(status_code=200)
+def list_logs(query: LogSearchQuery):
+    return log_ctrl.search_logs(query)
 
 @bp.post("/ingest")
 @S(body=LogIngestSchema)
@@ -16,8 +25,7 @@ def ingest_log(body: LogIngestSchema):
 
 @bp.get("/stream")
 @endpoint()
-def stream_logs():
-    # Support Last-Event-ID header on reconnects, defaulting to latest ("$")
+def stream_logs(): 
     last_id = request.headers.get("Last-Event-ID", "$")
     return Response(
         sse_log_stream(last_id=last_id),
@@ -25,6 +33,6 @@ def stream_logs():
         headers={
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",  # Disable Nginx response buffering
+            "X-Accel-Buffering": "no", 
         },
     )

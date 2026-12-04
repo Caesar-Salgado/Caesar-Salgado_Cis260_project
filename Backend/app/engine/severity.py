@@ -41,8 +41,7 @@ LOW_PATTERNS = [
 ]
 
 
-def _build_searchable_text(data: dict) -> str:
-    """Concatenate event_type, message, and key normalized fields for regex matching."""
+def _build_searchable_text(data: dict) -> str: 
     parts = [
         str(data.get("event_type", "")),
         str(data.get("message", "")),

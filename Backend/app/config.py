@@ -8,28 +8,19 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
-    )
-
-    # Core Flask Settings
+    ) 
     SECRET_KEY: str = "change-me-in-production"
     DEBUG: bool = False
-    TESTING: bool = False
-
-    # MongoDB Settings
-    MONGODB_HOST: str = "mongodb://mongo:27017/siem"
-
-    # Redis & Streaming Settings
+    TESTING: bool = False 
+    MONGODB_HOST: str = "mongodb://mongo:27017/siem" 
     REDIS_URL: str = "redis://redis:6379/0"
     STREAM_KEY: str = "siem:logs:stream"
+    ALERT_STREAM_KEY: str = "siem:alerts:stream"
     CONSUMER_GROUP: str = "siem-correlation-group"
-    CONSUMER_NAME: str = "worker-1"
-
-    # Correlation Engine Tuning
+    CONSUMER_NAME: str = "worker-1" 
     CORRELATION_COOLDOWN_SECONDS: int = 300
     STREAM_READ_COUNT: int = 10
-    STREAM_BLOCK_MS: int = 2000
-
-    # Rate Limiting
+    STREAM_BLOCK_MS: int = 2000 
     RATELIMIT_DEFAULT: str = "200 per minute"
     RATELIMIT_AUTH: str = "10 per minute"
 
@@ -56,6 +47,5 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-def get_settings() -> Settings:
-    """Return a cached singleton instance of application settings."""
+def get_settings() -> Settings: 
     return Settings()

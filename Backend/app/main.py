@@ -1,11 +1,7 @@
-
 from flask import Flask
 from flask_cors import CORS
 
-from app.config import settings
-
-# creating settings
-
+from Backend.app.config import settings 
 def create_app() -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
@@ -16,11 +12,5 @@ def create_app() -> Flask:
         DEBUG = settings.DEBUG,
     )
 
-    CORS(app, origins = settings.CORS_ORIGINS)
-
-    #init_extensions(app)
-
-    #register_error_handlers(app)
-
-
+    CORS(app, origins = settings.CORS_ORIGINS) 
     return app 

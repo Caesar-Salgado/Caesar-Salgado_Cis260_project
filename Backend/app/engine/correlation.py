@@ -5,10 +5,10 @@ import time
 from typing import Callable
 from flask import Flask
 
-from app.engine.state import CorrelationState
-from app.extensions import get_redis
-from app.models.alert import Alert
-from app.models.correlation_rule import CorrelationRule
+from Backend.app.engine.state import CorrelationState
+from Backend.app.extensions import get_redis
+from Backend.app.models.alert import Alert
+from Backend.app.models.correlation_rule import CorrelationRule
 
 logger = logging.getLogger(__name__)
 
@@ -71,8 +71,7 @@ def _evaluate_aggregation(
     rule: CorrelationRule,
     data: dict,
     state: CorrelationState,
-) -> list[str] | None:
-    """Count distinct values of a target field per group_key (e.g., port scan or password spray)."""
+) -> list[str] | None: 
     conditions = rule.conditions
     group_key = str(data.get(conditions.get("group_by", "source_ip")) or "")
     distinct_field = conditions.get("distinct_field", "dest_port")
@@ -155,8 +154,7 @@ class CorrelationEngine:
                     logger.exception("Correlation engine error")
                     time.sleep(1)
 
-    def _parse_stream_entry(self, raw_fields: dict) -> dict:
-        """Unpack the JSON payload stored inside the Redis Stream entry."""
+    def _parse_stream_entry(self, raw_fields: dict) -> dict: 
         if "data" in raw_fields:
             try:
                 return json.loads(raw_fields["data"])
@@ -164,8 +162,7 @@ class CorrelationEngine:
                 pass
         return raw_fields
 
-    def _get_rules(self) -> list[CorrelationRule]:
-        """Load enabled rules with a 30-second TTL cache."""
+    def _get_rules(self) -> list[CorrelationRule]: 
         now = time.time()
         if now - self._rules_cache_time > RULES_CACHE_TTL:
             self._rules_cache = list(CorrelationRule.objects(enabled=True))
@@ -199,6 +196,8 @@ class CorrelationEngine:
                 logger.exception("Error evaluating rule %s", rule.id)
 
     def _create_alert(self, rule: CorrelationRule, data: dict, matched_event_ids: list[str]) -> None:
+        from Backend.app.core.streaming import publish_alert
+
         alert = Alert(
             rule_id=str(rule.id),
             rule_name=rule.name,
@@ -211,10 +210,6 @@ class CorrelationEngine:
             matched_event_ids=matched_event_ids,
         )
         alert.save()
-        logger.warning(
-            "ALERT FIRED [%s] %s (source_ip=%s, events=%d)",
-            rule.severity.upper(),
-            rule.name,
-            data.get("source_ip"),
-            len(matched_event_ids),
-        )
+        publish_alert(alert)
+
+

@@ -1,9 +1,9 @@
 from functools import wraps
 from flask import Request, g, request
 
-from app.core.auth import decode_access_token
-from app.core.exceptions import AuthenticationError, ForbiddenError
-from app.models.user import User
+from Backend.app.core.auth import decode_access_token
+from Backend.app.core.exceptions import AuthenticationError, ForbiddenError
+from Backend.app.models.user import User
 
 
 def _extract_token(req: Request) -> str | None:
@@ -14,7 +14,6 @@ def _extract_token(req: Request) -> str | None:
         if token:
             return token
 
-    # Fallback for browser EventSource (SSE) connections
     query_token = req.args.get("token", "").strip()
     if query_token:
         return query_token

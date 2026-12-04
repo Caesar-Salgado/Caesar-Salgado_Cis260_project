@@ -1,10 +1,11 @@
 # app/routes/alert_routes.py
 from flask import Blueprint, Response, request
-from app.controllers import alert_ctrl
-from app.controllers.alert_ctrl import AlertQuerySchema, AlertStatusUpdateSchema
-from app.core.decorators import R, S, endpoint
-from app.core.streaming import sse_log_stream
-from app.models.user import ADMIN, ANALYST
+from Backend.app.core.decorators import R, S
+from Backend.app.controllers import alert_ctrl
+from Backend.app.controllers.alert_ctrl import AlertQuerySchema, AlertStatusUpdateSchema
+from app.core.decorators import endpoint
+from Backend.app.core.streaming import sse_log_stream
+from Backend.app.models.user import ADMIN, ANALYST
 
 bp = Blueprint("alerts", __name__, url_prefix="/api/alerts")
 
@@ -28,7 +29,7 @@ def update_alert_status_route(alert_id: str, body: AlertStatusUpdateSchema):
 @bp.get("/stream")
 @endpoint()
 def stream_alerts_route():
-    from app.config import get_settings
+    from Backend.app.config import get_settings
     config = get_settings()
     last_id = request.headers.get("Last-Event-ID", "$")
     return Response(

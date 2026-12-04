@@ -1,5 +1,5 @@
 from typing import Callable
-from app.schemas.log_schemas import SourceType
+from Backend.app.schemas.log_schemas import SourceType
 
 NORMALIZERS: dict[str, Callable[[dict], dict]] = {}
 

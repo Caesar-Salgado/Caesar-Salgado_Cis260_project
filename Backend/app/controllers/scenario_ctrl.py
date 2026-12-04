@@ -2,10 +2,10 @@ from datetime import datetime, timezone
 from flask import current_app, g
 from pydantic import BaseModel, Field
 
-from app.core.exceptions import NotFoundError
-from app.models.scenario_run import ScenarioRun, serialize_scenario_run
-from app.scenarios.playbook import list_playbooks, load_playbook
-from app.scenarios.runner import ScenarioRunner
+from Backend.app.core.exceptions import NotFoundError
+from Backend.app.models.scenario_run import ScenarioRun, serialize_scenario_run
+from Backend.app.scenarios.playbook import list_playbooks, load_playbook
+from Backend.app.scenarios.runner import ScenarioRunner
 
 
 class ScenarioStartSchema(BaseModel):
@@ -27,7 +27,6 @@ def start_scenario(body: ScenarioStartSchema) -> dict:
     )
     run.save()
 
-    # Pass the underlying Flask app object (not the proxy) to the background thread
     app = current_app._get_current_object()
     ScenarioRunner.start(body.playbook_name, str(run.id), app)
 

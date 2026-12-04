@@ -1,9 +1,10 @@
 from flask import Blueprint, g
-from app.controllers import auth_ctrl
-from app.core.decorators import R, S, endpoint
-from app.extensions import limiter
-from app.models.user import serialize_user
-from app.schemas.auth_schemas import LoginSchema
+from Backend.app.controllers import auth_ctrl
+from Backend.app.core.decorators import R, S
+from app.core.decorators import endpoint
+from Backend.app.extensions import limiter
+from Backend.app.models.user import serialize_user
+from Backend.app.schemas.auth_schemas import LoginSchema
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 

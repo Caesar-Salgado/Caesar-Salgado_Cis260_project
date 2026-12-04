@@ -1,8 +1,9 @@
 from flask import Blueprint
-from app.controllers import scenario_ctrl
-from app.controllers.scenario_ctrl import ScenarioStartSchema
-from app.core.decorators import R, S, endpoint
-from app.models.user import ADMIN, ANALYST
+from Backend.app.controllers import scenario_ctrl
+from Backend.app.controllers.scenario_ctrl import ScenarioStartSchema
+from Backend.app.core.decorators import R, S
+from app.core.decorators import endpoint
+from Backend.app.models.user import ADMIN, ANALYST
 
 bp = Blueprint("scenarios", __name__, url_prefix="/api/scenarios")
 
