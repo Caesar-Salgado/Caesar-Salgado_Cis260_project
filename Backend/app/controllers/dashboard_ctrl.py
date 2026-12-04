@@ -60,7 +60,6 @@ def get_timeline(hours: int = 24, bucket_minutes: int = 15) -> list[dict]:
 
 
 def get_summary(hours: int = 24) -> dict:
-    """Aggregate KPI counts, severity breakdown, and top source IPs for dashboard cards."""
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
 
     severity_pipeline = [
@@ -92,7 +91,6 @@ def get_summary(hours: int = 24) -> dict:
 
 
 def pivot(field: str, value: str, limit: int = 100) -> list[dict]:
-    """Find all events matching a specific whitelisted indicator field."""
     if field not in VALID_PIVOT_FIELDS:
         raise AppValidationError(f"Invalid pivot field: {field}")
 
